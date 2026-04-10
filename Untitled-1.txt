@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Profile - Lê Hữu Đạt</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at top, #4b6cb7 0%, #182848 45%, #0b1220 100%);
+            color: #f8f9ff;
+            font-family: "Segoe UI", Roboto, sans-serif;
+        }
+        .card {
+            width: min(420px, 90vw);
+            padding: 32px;
+            border-radius: 32px;
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+            backdrop-filter: blur(14px);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(255,255,255,0.18), transparent 35%);
+            pointer-events: none;
+        }
+        .avatar-wrap {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            border: 6px solid rgba(255,255,255,0.35);
+            margin: 0 auto 22px;
+            overflow: hidden;
+            box-shadow: 0 0 0 12px rgba(255,255,255,0.08);
+            background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+        }
+        .avatar-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+            letter-spacing: 0.02em;
+        }
+        .role {
+            margin: 0;
+            color: #d8e3ff;
+            font-size: 1rem;
+        }
+        .links {
+            margin: 28px 0 18px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .links a {
+            padding: 12px 18px;
+            border-radius: 999px;
+            text-decoration: none;
+            color: #1f305e;
+            background: #f4f7ff;
+            font-weight: 600;
+            transition: transform .2s, background .2s;
+        }
+        .links a:hover {
+            transform: translateY(-2px);
+            background: #e2e9ff;
+        }
+        #gift-btn {
+            margin-top: 12px;
+            width: 100%;
+            padding: 14px 0;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ff6b81, #ffca6b);
+            color: #10203f;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: .02em;
+            cursor: pointer;
+            transition: transform .2s, box-shadow .2s;
+        }
+        #gift-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 30px rgba(255,107,129,0.25);
+        }
+        canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="avatar-wrap">
+            <img src="avatar.png" alt="Ảnh đại diện">
+        </div>
+        <h1>Lê Hữu Đạt</h1>
+        <p class="role">Nhân viên tại JOYWORK</p>
+        <div class="links">
+            <a href="https://www.facebook.com/le.huu.at.863784/" target="_blank">Facebook</a>
+            <a href="https://zalo.me/0966624764" target="_blank">Zalo</a>
+            <a href="https://vn.linkedin.com/" target="_blank">LinkedIn</a>
+        </div>
+        <button id="gift-btn">Tặng quà</button>
+    </div>
+    <canvas id="fireworks"></canvas>
+    <script>
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let particles = [];
+
+        function createParticle(x, y) {
+            const hue = Math.random() * 360;
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 0.5) * 10,
+                    life: 90 + Math.random() * 30,
+                    size: 2 + Math.random() * 3,
+                    hue
+                });
+            }
+        }
+
+        function update() {
+            particles = particles.filter(p => p.life > 0);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.12;
+                p.vx *= 0.99;
+                p.life--;
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.fillStyle = `hsla(${p.hue}, 100%, 65%, ${p.life / 90})`;
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+        loop();
+
+        document.getElementById('gift-btn').addEventListener('click', e => {
+            createParticle(e.clientX, e.clientY);
+        });
+    </script>
+</body>
+</html>
